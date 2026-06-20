@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LinkedFlow — APIs & Investimento</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #0077B5;
+    --blue-light: #00A0DC;
+    --blue-glow: rgba(0,119,181,0.25);
+    --green: #00C48C;
+    --orange: #FF6B35;
+    --yellow: #F59E0B;
+    --bg: #060B18;
+    --bg2: #0D1526;
+    --bg3: #111D35;
+    --border: rgba(0,119,181,0.22);
+    --text: #E8EDF5;
+    --muted: #7A90B0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,119,181,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,119,181,.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,11,24,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 52px;
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 8px; }
+  .topbar-icon { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg,var(--blue),var(--blue-light)); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .topbar-name { font-size: 15px; font-weight: 800; letter-spacing: -.02em; background: linear-gradient(135deg,#fff,var(--blue-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .topbar-badge { font-size: 10px; font-weight: 700; color: var(--blue-light); background: rgba(0,119,181,.15); border: 1px solid var(--border); border-radius: 50px; padding: 3px 10px; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { height: 2px; background: linear-gradient(90deg,var(--blue),var(--blue-light)); width: 0; transition: width .3s ease; box-shadow: 0 0 6px var(--blue-glow); }
+
+  /* ── CONTAINER ── */
+  .container { max-width: 720px; margin: 0 auto; padding: 0 16px 80px; position: relative; z-index: 1; }
+
+  /* ── SEÇÃO HERO ── */
+  .hero {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+  .hero-icon { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg,var(--blue),var(--blue-light)); display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 20px; box-shadow: 0 0 40px var(--blue-glow); }
+  .hero h1 { font-size: clamp(28px, 7vw, 44px); font-weight: 900; line-height: 1.1; letter-spacing: -.03em; background: linear-gradient(135deg,#fff,var(--blue-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 12px; }
+  .hero p { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 420px; margin: 0 auto 24px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: var(--bg3); border: 1px solid var(--border); border-radius: 50px; padding: 6px 14px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+
+  /* MÉTRICAS HERO */
+  .hero-metrics { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 24px; }
+  .hm-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; }
+  .hm-num { font-size: 26px; font-weight: 900; letter-spacing: -.03em; }
+  .hm-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 3px; }
+
+  /* ── SECTION ── */
+  .section { margin-top: 24px; }
+  .section-header { margin-bottom: 14px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue-light); border: 1px solid var(--border); padding: 4px 12px; border-radius: 50px; margin-bottom: 10px; background: rgba(0,119,181,.08); }
+  .tag .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-light); animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .section-header h2 { font-size: clamp(20px, 5vw, 30px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 6px; }
+  .section-header p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .divider { width: 40px; height: 3px; background: linear-gradient(90deg,var(--blue),var(--blue-light)); border-radius: 2px; margin: 10px 0 14px; }
+
+  /* ── CARD ── */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px; }
+  .card-sm { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .card + .card, .card-sm + .card-sm { margin-top: 10px; }
+
+  /* ── API CARD ── */
+  .api-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px; margin-bottom: 12px; }
+  .api-card:last-child { margin-bottom: 0; }
+  .api-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .api-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .api-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .api-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .api-badge { margin-left: auto; flex-shrink: 0; }
+
+  /* ── PRICE ROW ── */
+  .price-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 8px; }
+  .price-row:nth-child(odd) { background: rgba(0,119,181,.05); }
+  .price-label { font-size: 13px; color: var(--text); font-weight: 500; }
+  .price-val { font-size: 13px; font-weight: 700; text-align: right; }
+  .price-note { font-size: 10px; color: var(--muted); display: block; text-align: right; margin-top: 1px; }
+
+  /* ── BADGE ── */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 50px; white-space: nowrap; }
+  .badge-blue { background: rgba(0,119,181,.18); color: var(--blue-light); }
+  .badge-green { background: rgba(0,196,140,.15); color: var(--green); }
+  .badge-orange { background: rgba(255,107,53,.15); color: var(--orange); }
+  .badge-yellow { background: rgba(245,158,11,.15); color: var(--yellow); }
+
+  /* ── CHECK LIST ── */
+  .checklist { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+  .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .chk { color: var(--green); flex-shrink: 0; font-size: 12px; margin-top: 1px; }
+  .chk-arrow { color: var(--blue-light); flex-shrink: 0; font-size: 12px; margin-top: 1px; }
+
+  /* ── AVISO ── */
+  .alert { border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 12px; line-height: 1.55; }
+  .alert-green { background: rgba(0,196,140,.07); border: 1px solid rgba(0,196,140,.2); color: var(--green); }
+  .alert-orange { background: rgba(255,107,53,.07); border: 1px solid rgba(255,107,53,.2); color: var(--orange); }
+  .alert-blue { background: rgba(0,119,181,.07); border: 1px solid rgba(0,119,181,.2); color: var(--blue-light); }
+  .alert strong { color: #fff; }
+
+  /* ── GRID 2 COLS (só tablet+) ── */
+  @media (min-width: 600px) {
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .g2 .api-card { margin-bottom: 0; }
+    .hero-metrics { grid-template-columns: repeat(4,1fr); }
+  }
+
+  /* ── TABELA MOBILE ── */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 480px; }
+  thead th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 600; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border); background: var(--bg3); white-space: nowrap; }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.04); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(0,119,181,.04); }
+  tbody td:first-child { font-weight: 600; white-space: nowrap; }
+
+  /* ── FASE CARD ── */
+  .fase-card { border-radius: 14px; padding: 16px; border-left: 4px solid; background: var(--bg2); margin-bottom: 10px; }
+  .fase-card.f1 { border-color: var(--green); }
+  .fase-card.f2 { border-color: var(--blue-light); }
+  .fase-card.f3 { border-color: var(--orange); }
+  .fase-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .fase-head strong { font-size: 13px; }
+
+  /* ── RESUMO FINANCEIRO CARD ── */
+  .fin-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+  .fin-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 13px; }
+  .fin-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .fin-row span:first-child { color: var(--muted); }
+  .fin-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .fin-total span:first-child { font-size: 13px; font-weight: 600; }
+  .fin-total .big { font-size: 24px; font-weight: 900; }
+
+  /* ── MÉTRICAS DE RODAPÉ ── */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  @media (min-width: 480px) { .metrics-grid { grid-template-columns: repeat(4,1fr); } }
+  .metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 10px; text-align: center; }
+  .metric-num { font-size: 22px; font-weight: 900; letter-spacing: -.03em; }
+  .metric-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 3px; line-height: 1.4; }
+
+  /* ── SEPARADOR DE SEÇÃO ── */
+  .sep { height: 1px; background: var(--border); margin: 28px 0; opacity: .5; }
+
+  /* ── LABEL DE SUBLINHA ── */
+  .sub-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .sub-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── DESTAQUE TOTAL PARA COMEÇAR ── */
+  .start-box { background: linear-gradient(135deg,rgba(0,196,140,.1),rgba(0,119,181,.08)); border: 1px solid rgba(0,196,140,.4); border-radius: 16px; padding: 20px 18px; margin-top: 12px; }
+  .start-box-title { font-size: 11px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+  .start-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .start-row span:first-child { color: var(--muted); }
+  .start-total { border-top: 1px solid rgba(0,196,140,.3); margin-top: 12px; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .start-total span:first-child { font-size: 14px; font-weight: 700; }
+  .start-big { font-size: 36px; font-weight: 900; color: var(--green); letter-spacing: -.03em; }
+  .start-note { font-size: 10px; color: var(--muted); margin-top: 6px; text-align: right; }
+
+  /* ── QUOTE FINAL ── */
+  .quote-box { background: linear-gradient(135deg,rgba(0,119,181,.08),rgba(245,158,11,.05)); border: 1px solid rgba(245,158,11,.2); border-radius: 14px; padding: 18px 16px; margin-top: 20px; text-align: center; }
+  .quote-text { font-size: 14px; font-weight: 600; color: #fff; line-height: 1.6; }
+  .quote-author { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+  /* ── NAV ÂNCORAS ── */
+  .nav-anchors { position: sticky; top: 52px; z-index: 90; background: rgba(6,11,24,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 0 16px; overflow-x: auto; white-space: nowrap; display: flex; gap: 0; scrollbar-width: none; }
+  .nav-anchors::-webkit-scrollbar { display: none; }
+  .nav-anchor { display: inline-flex; align-items: center; padding: 0 14px; height: 40px; font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0; }
+  .nav-anchor:hover, .nav-anchor.active { color: var(--blue-light); border-bottom-color: var(--blue-light); }
+
+  /* ── COLORS UTILITÁRIAS ── */
+  .blue { color: var(--blue-light); }
+  .green { color: var(--green); }
+  .orange { color: var(--orange); }
+  .yellow { color: var(--yellow); }
+  .white { color: #fff; }
+  .muted { color: var(--muted); }
+
+  /* ── RODAPÉ ── */
+  .footer { text-align: center; padding: 24px 16px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 32px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-icon">🔗</div>
+    <div class="topbar-name">LinkedFlow</div>
+  </div>
+  <div class="topbar-badge">APIs & Investimento</div>
+</div>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV ÂNCORAS -->
+<nav class="nav-anchors" id="navAnchors">
+  <a class="nav-anchor active" href="#visao">Visão</a>
+  <a class="nav-anchor" href="#linkedin">LinkedIn</a>
+  <a class="nav-anchor" href="#ia">IA</a>
+  <a class="nav-anchor" href="#comunicacao">Comun.</a>
+  <a class="nav-anchor" href="#infra">Infra</a>
+  <a class="nav-anchor" href="#pagamentos">Pagtos</a>
+  <a class="nav-anchor" href="#ativacao">Ativação</a>
+  <a class="nav-anchor" href="#custos">Custos</a>
+  <a class="nav-anchor" href="#resumo">Resumo</a>
+</nav>
+
+<div class="container">
+
+  <!-- ══════════════════ HERO ══════════════════ -->
+  <section class="hero" id="visao">
+    <div class="hero-icon">🔗</div>
+    <div class="tag"><span class="dot"></span>Guia Técnico e Financeiro</div>
+    <h1>APIs & Investimento<br>para o B2B funcionar.</h1>
+    <p>Stack completa com preços reais de junho 2026 — da Unipile ao Stripe, tudo que você precisa para lançar o LinkedFlow do zero.</p>
+
+    <div class="pills">
+      <div class="pill">🔗 7 Camadas de APIs</div>
+      <div class="pill">💰 R$701 para começar</div>
+      <div class="pill">📈 Margem 85%+</div>
+      <div class="pill">⚡ MVP em 3–4 semanas</div>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="hm-card">
+        <div class="hm-num blue">11</div>
+        <div class="hm-label">APIs mapeadas</div>
+      </div>
+      <div class="hm-card">
+        <div class="hm-num green">R$701</div>
+        <div class="hm-label">Para começar hoje</div>
+      </div>
+      <div class="hm-card">
+        <div class="hm-num yellow">92%</div>
+        <div class="hm-label">Margem com 10 clientes</div>
+      </div>
+      <div class="hm-card">
+        <div class="hm-num white">3–4sem</div>
+        <div class="hm-label">Prazo do MVP</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISÃO GERAL DAS 7 CAMADAS -->
+  <section class="section">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Visão Geral</div>
+      <h2>7 camadas. <span class="blue">1 produto completo.</span></h2>
+      <div class="divider"></div>
+      <p>Cada camada resolve uma parte crítica do LinkedFlow — nenhuma é opcional para o produto funcionar de ponta a ponta.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">🔗</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 1 — Acesso LinkedIn</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Unipile API · Phantombuster</div>
+        </div>
+        <div class="badge badge-green">Núcleo</div>
+      </div>
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">🧠</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 2 — Inteligência IA</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">OpenAI GPT-4o + mini</div>
+        </div>
+        <div class="badge badge-blue">ICP Score</div>
+      </div>
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">📞</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 3 — Comunicação</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Twilio · Resend</div>
+        </div>
+        <div class="badge badge-orange">PRO Only</div>
+      </div>
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">🗄️</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 4 — Banco de Dados</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Supabase · Upstash Redis</div>
+        </div>
+        <div class="badge badge-blue">DB + Cache</div>
+      </div>
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">▲</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 5 — Infra & Deploy</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Vercel</div>
+        </div>
+        <div class="badge badge-blue">Next.js</div>
+      </div>
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">💳</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 6 — Pagamentos</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Stripe</div>
+        </div>
+        <div class="badge badge-green">% da venda</div>
+      </div>
+      <div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;width:36px;text-align:center;">🔄</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Camada 7 — Automação</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">n8n · Pipedrive</div>
+        </div>
+        <div class="badge badge-orange">Funil 22 dias</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ CAMADA 1: LINKEDIN ══════════════════ -->
+  <section class="section" id="linkedin">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Camada 1 — Núcleo do Produto</div>
+      <h2>Acesso ao LinkedIn. <span class="green">Sem Sales Navigator.</span></h2>
+      <div class="divider"></div>
+      <p>A API mais crítica do LinkedFlow — sem ela, não existe captação nem automação.</p>
+    </div>
+
+    <!-- UNIPILE -->
+    <div class="sub-label">Principal — Unipile API</div>
+    <div class="api-card" style="border-color:rgba(0,196,140,.35);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(0,119,181,.2);">🔗</div>
+        <div style="flex:1;">
+          <div class="api-title">Unipile API</div>
+          <div class="api-sub">unipile.com · API de mensagens multi-canal</div>
+        </div>
+        <div class="badge badge-green">⭐ Principal</div>
+      </div>
+
+      <div class="g2" style="gap:10px;margin-bottom:14px;">
+        <div class="card-sm" style="text-align:center;">
+          <div style="font-size:26px;font-weight:900;color:var(--green);">€49<span style="font-size:13px;font-weight:400;color:var(--muted);">/mês</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">~R$320 · Até 10 contas</div>
+          <div class="badge badge-green" style="margin-top:8px;">Plano Starter</div>
+        </div>
+        <div class="card-sm" style="text-align:center;">
+          <div style="font-size:26px;font-weight:900;color:var(--blue-light);">€5<span style="font-size:13px;font-weight:400;color:var(--muted);">/conta</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Por conta adicional</div>
+          <div class="badge badge-blue" style="margin-top:8px;">Escalável</div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">O que entrega no LinkedFlow</div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Busca de perfis por ICP (cargo, porte, setor, localização)</div>
+        <div class="check-item"><span class="chk">✓</span>Envio de conexões e DMs automatizadas</div>
+        <div class="check-item"><span class="chk">✓</span>Leitura de atividade e engajamento de perfis</div>
+        <div class="check-item"><span class="chk">✓</span>Webhooks em tempo real para eventos do LinkedIn</div>
+        <div class="check-item"><span class="chk">✓</span>Trial gratuito de 14 dias com até 10 contas</div>
+      </div>
+    </div>
+
+    <!-- PHANTOMBUSTER -->
+    <div class="sub-label" style="margin-top:16px;">Plano B — Phantombuster</div>
+    <div class="api-card" style="border-color:rgba(255,107,53,.3);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(255,107,53,.12);">👻</div>
+        <div style="flex:1;">
+          <div class="api-title">Phantombuster</div>
+          <div class="api-sub">phantombuster.com · Scraping LinkedIn</div>
+        </div>
+        <div class="badge badge-orange">Backup</div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Starter</span><div><span class="price-val orange">$69/mês</span><span class="price-note">~R$407</span></div></div>
+      <div class="price-row"><span class="price-label">Pro</span><div><span class="price-val orange">$159/mês</span><span class="price-note">~R$938</span></div></div>
+      <div class="price-row"><span class="price-label">Team</span><div><span class="price-val orange">$439/mês</span><span class="price-note">~R$2.590</span></div></div>
+
+      <div class="alert alert-orange" style="margin-top:14px;">
+        ⚠️ <strong>Não ativar no MVP.</strong> Ativar na Fase 2 se a Unipile mudar termos, preço ou para diversificação com Instagram e Facebook.
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ CAMADA 2: IA ══════════════════ -->
+  <section class="section" id="ia">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Camada 2 — IA</div>
+      <h2>OpenAI. <span class="blue">O cérebro do ICP Score.</span></h2>
+      <div class="divider"></div>
+      <p>Dois modelos combinados: mini para volume alto e baixo custo, 4o para qualidade máxima nas mensagens.</p>
+    </div>
+
+    <!-- GPT-4o mini -->
+    <div class="api-card" style="border-color:rgba(0,196,140,.3);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(16,163,127,.15);">🧠</div>
+        <div style="flex:1;">
+          <div class="api-title">GPT-4o mini</div>
+          <div class="api-sub">Alto volume · Baixo custo · ICP Score em batch</div>
+        </div>
+        <div class="badge badge-green">ICP Score</div>
+      </div>
+
+      <div class="g2" style="gap:10px;margin-bottom:14px;">
+        <div class="card-sm" style="text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--green);">$0,15</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">por 1M tokens INPUT</div>
+        </div>
+        <div class="card-sm" style="text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--green);">$0,60</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">por 1M tokens OUTPUT</div>
+        </div>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Análise de ICP Score diária em batch</div>
+        <div class="check-item"><span class="chk">✓</span>Classificação automática 🔴🟡🟢</div>
+        <div class="check-item"><span class="chk">✓</span>Custo mínimo mesmo em alto volume</div>
+      </div>
+    </div>
+
+    <!-- GPT-4o -->
+    <div class="api-card" style="border-color:rgba(0,119,181,.4);margin-top:10px;">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(0,119,181,.18);">🧠</div>
+        <div style="flex:1;">
+          <div class="api-title">GPT-4o</div>
+          <div class="api-sub">Alta qualidade · Mensagens personalizadas</div>
+        </div>
+        <div class="badge badge-blue">DMs + Copy</div>
+      </div>
+
+      <div class="g2" style="gap:10px;margin-bottom:14px;">
+        <div class="card-sm" style="text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--blue-light);">$2,50</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">por 1M tokens INPUT</div>
+        </div>
+        <div class="card-sm" style="text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--blue-light);">$10,00</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">por 1M tokens OUTPUT</div>
+        </div>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Geração de DMs cirúrgicas por perfil</div>
+        <div class="check-item"><span class="chk">✓</span>Insights automáticos do lead</div>
+      </div>
+    </div>
+
+    <!-- ESTIMATIVA DE CUSTO -->
+    <div class="card" style="margin-top:12px;">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Estimativa de custo mensal — 100 usuários</div>
+      <div class="price-row"><span class="price-label">10k análises ICP (GPT-4o mini)</span><span class="price-val green">~$3</span></div>
+      <div class="price-row"><span class="price-label">10k DMs personalizadas (GPT-4o)</span><span class="price-val blue">~$15</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:4px;border-top:1px solid var(--border);">
+        <span style="font-size:13px;font-weight:600;">Total estimado MVP</span>
+        <div style="text-align:right;">
+          <div style="font-size:22px;font-weight:900;color:var(--green);">$15–30/mês</div>
+          <div style="font-size:11px;color:var(--muted);">~R$90–175/mês</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-green" style="margin-top:10px;">
+      💡 <strong>Estratégia:</strong> GPT-4o mini para análises em batch (barato). GPT-4o para mensagens individuais (qualidade). Cache no Redis corta custo em até 40%.
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ CAMADA 3: COMUNICAÇÃO ══════════════════ -->
+  <section class="section" id="comunicacao">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Camada 3 — Comunicação</div>
+      <h2>Twilio + Resend. <span class="orange">Ligações e email.</span></h2>
+      <div class="divider"></div>
+      <p>O Twilio entrega o diferencial exclusivo do Plano PRO. O Resend cuida do relacionamento por email.</p>
+    </div>
+
+    <!-- TWILIO -->
+    <div class="sub-label">Ligações — Twilio</div>
+    <div class="api-card" style="border-color:rgba(227,0,0,.25);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(227,0,0,.12);">📞</div>
+        <div style="flex:1;">
+          <div class="api-title">Twilio Voice API</div>
+          <div class="api-sub">twilio.com · Diferencial exclusivo no BR</div>
+        </div>
+        <div class="badge badge-orange">PRO Only</div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Ligação sainte (EUA)</span><div><span class="price-val orange">$0,013/min</span></div></div>
+      <div class="price-row"><span class="price-label">Ligação entrante</span><div><span class="price-val orange">$0,0085/min</span></div></div>
+      <div class="price-row"><span class="price-label">Ligação Brasil (internacional)</span><div><span class="price-val orange">$0,05–0,085/min</span></div></div>
+      <div class="price-row"><span class="price-label">Número de telefone</span><div><span class="price-val">~$1,15/mês</span></div></div>
+      <div class="price-row"><span class="price-label">Gravação de chamada</span><div><span class="price-val">$0,0025/min</span></div></div>
+
+      <div class="card-sm" style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:8px;">Impacto no Plano PRO (100 clientes × 100 min)</div>
+        <div class="fin-row"><span>Custo Twilio:</span><span class="orange" style="font-weight:700;">~$500/mês (~R$2.950)</span></div>
+        <div class="fin-row" style="border-bottom:none;"><span>Receita 100 clientes PRO:</span><span class="green" style="font-weight:700;">R$99.700/mês</span></div>
+      </div>
+    </div>
+
+    <!-- RESEND -->
+    <div class="sub-label" style="margin-top:16px;">Email Transacional — Resend</div>
+    <div class="api-card">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(0,119,181,.15);">✉️</div>
+        <div style="flex:1;">
+          <div class="api-title">Resend API</div>
+          <div class="api-sub">resend.com · Alta entregabilidade</div>
+        </div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Free</span><div><span class="price-val green">Grátis</span><span class="price-note">3.000 emails/mês</span></div></div>
+      <div class="price-row"><span class="price-label">Pro ⭐</span><div><span class="price-val blue">$20/mês</span><span class="price-note">50.000 emails · ~R$118</span></div></div>
+      <div class="price-row"><span class="price-label">Scale</span><div><span class="price-val">$90/mês</span><span class="price-note">100.000 emails</span></div></div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Boas-vindas e onboarding do novo usuário</div>
+        <div class="check-item"><span class="chk">✓</span>Alertas de leads quentes (ICP Score 70+)</div>
+        <div class="check-item"><span class="chk">✓</span>Relatórios semanais do funil</div>
+        <div class="check-item"><span class="chk">✓</span>Notificações de resposta do lead</div>
+      </div>
+
+      <div class="alert alert-green">
+        ✓ Começa no Free. Migra para Pro ao superar 3.000 emails/mês.
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ CAMADA 4+5: INFRA ══════════════════ -->
+  <section class="section" id="infra">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Camadas 4 e 5 — Dados e Infra</div>
+      <h2>Supabase + Upstash + <span class="blue">Vercel.</span></h2>
+      <div class="divider"></div>
+      <p>Stack serverless moderno — barato no início, escala junto com a receita.</p>
+    </div>
+
+    <!-- SUPABASE -->
+    <div class="api-card" style="border-color:rgba(62,207,142,.25);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(62,207,142,.12);">⚡</div>
+        <div style="flex:1;">
+          <div class="api-title">Supabase</div>
+          <div class="api-sub">PostgreSQL + Auth + Storage + Realtime</div>
+        </div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Free</span><div><span class="price-val green">Grátis</span><span class="price-note">500 MB DB · 50k usuários</span></div></div>
+      <div class="price-row"><span class="price-label">Pro ⭐</span><div><span class="price-val blue">$25/mês</span><span class="price-note">8 GB DB · ~R$148</span></div></div>
+      <div class="price-row"><span class="price-label">Team</span><div><span class="price-val">$599/mês</span><span class="price-note">SOC2 compliance</span></div></div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Banco de leads e ICP Scores (PostgreSQL)</div>
+        <div class="check-item"><span class="chk">✓</span>Auth de usuários já incluso no plano</div>
+        <div class="check-item"><span class="chk">✓</span>Storage para exports PDF/CSV</div>
+        <div class="check-item"><span class="chk">✓</span>Realtime para dashboard ao vivo</div>
+      </div>
+      <div class="alert alert-green">Começa no Free → migra para Pro ao atingir ~500 usuários.</div>
+    </div>
+
+    <!-- UPSTASH -->
+    <div class="api-card" style="margin-top:10px;">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(255,107,53,.1);">⚡</div>
+        <div style="flex:1;">
+          <div class="api-title">Upstash Redis</div>
+          <div class="api-sub">Cache + Filas serverless · Anti-ban LinkedIn</div>
+        </div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Free</span><div><span class="price-val green">Grátis</span><span class="price-note">500k comandos/mês</span></div></div>
+      <div class="price-row"><span class="price-label">Pay-as-you-go</span><div><span class="price-val">$0,20</span><span class="price-note">por 100k comandos</span></div></div>
+      <div class="price-row"><span class="price-label">Fixed 1GB ⭐</span><div><span class="price-val blue">~$10/mês</span><span class="price-note">Custo previsível</span></div></div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Fila de ações (máx. 25/dia por conta LinkedIn)</div>
+        <div class="check-item"><span class="chk">✓</span>Cache de ICP Scores (↓40% custo OpenAI)</div>
+        <div class="check-item"><span class="chk">✓</span>Rate limiting para evitar ban</div>
+      </div>
+      <div class="alert alert-green">Meses 1–3: free tier é suficiente.</div>
+    </div>
+
+    <!-- VERCEL -->
+    <div class="api-card" style="margin-top:10px;border-color:rgba(255,255,255,.12);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(255,255,255,.07);">▲</div>
+        <div style="flex:1;">
+          <div class="api-title">Vercel</div>
+          <div class="api-sub">Deploy · CDN Global · CI/CD · SSL</div>
+        </div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Hobby</span><div><span class="price-val green">Grátis</span><span class="price-note">Apenas pessoal</span></div></div>
+      <div class="price-row"><span class="price-label">Pro ⭐</span><div><span class="price-val blue">$20/dev/mês</span><span class="price-note">~R$118 · inclui $20 de crédito</span></div></div>
+      <div class="price-row"><span class="price-label">Enterprise</span><div><span class="price-val">Customizado</span><span class="price-note">SLA garantido</span></div></div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Next.js frontend + API Routes sem config</div>
+        <div class="check-item"><span class="chk">✓</span>SSL automático + domínio customizado</div>
+        <div class="check-item"><span class="chk">✓</span>CDN global — dashboard rápido em qualquer lugar</div>
+        <div class="check-item"><span class="chk">✓</span>Preview deployments para cada PR</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ CAMADA 6+7: PAGAMENTOS E AUTOMAÇÃO ══════════════════ -->
+  <section class="section" id="pagamentos">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Camadas 6 e 7 — Pagamentos e Automação</div>
+      <h2>Stripe + n8n. <span class="green">Receita e funil.</span></h2>
+      <div class="divider"></div>
+      <p>Stripe processa as assinaturas. n8n orquestra o funil de 22 dias. Pipedrive é custo do cliente, não seu.</p>
+    </div>
+
+    <!-- STRIPE -->
+    <div class="api-card" style="border-color:rgba(99,91,255,.3);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(99,91,255,.12);">💳</div>
+        <div style="flex:1;">
+          <div class="api-title">Stripe</div>
+          <div class="api-sub">stripe.com · Assinaturas recorrentes no Brasil</div>
+        </div>
+        <div class="badge badge-green">Sem mensalidade</div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Taxa padrão Brasil</span><div><span class="price-val blue">3,99% + R$0,39</span><span class="price-note">por transação</span></div></div>
+      <div class="price-row"><span class="price-label">Pix</span><div><span class="price-val green">Taxa reduzida</span><span class="price-note">+40% das transações BR</span></div></div>
+      <div class="price-row"><span class="price-label">Boleto</span><div><span class="price-val">Disponível</span><span class="price-note">+20% das transações BR</span></div></div>
+      <div class="price-row"><span class="price-label">Dispute/chargeback</span><div><span class="price-val orange">$15</span><span class="price-note">por ocorrência</span></div></div>
+
+      <div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px;">Impacto real por plano (após taxa)</div>
+      <div class="price-row"><span class="price-label">Básico (R$247) → líquido</span><span class="price-val green">R$236,76</span></div>
+      <div class="price-row"><span class="price-label">PRO (R$997) → líquido</span><span class="price-val green">R$956,78</span></div>
+      <div class="price-row"><span class="price-label">Enterprise (R$2.497) → líquido</span><span class="price-val green">R$2.397,04</span></div>
+    </div>
+
+    <!-- N8N -->
+    <div class="sub-label" style="margin-top:16px;">Automação — n8n</div>
+    <div class="api-card">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(255,107,53,.1);">🔄</div>
+        <div style="flex:1;">
+          <div class="api-title">n8n</div>
+          <div class="api-sub">Orquestração do funil de 22 dias</div>
+        </div>
+      </div>
+
+      <div class="price-row"><span class="price-label">Self-hosted (Railway) ⭐</span><div><span class="price-val green">$5–20/mês</span><span class="price-note">~R$40 · Sem limite de execuções</span></div></div>
+      <div class="price-row"><span class="price-label">Cloud Starter</span><div><span class="price-val">€24/mês</span><span class="price-note">~R$156 · 2.500 execuções</span></div></div>
+      <div class="price-row"><span class="price-label">Cloud Pro</span><div><span class="price-val">€60/mês</span><span class="price-note">~R$390 · 10k execuções</span></div></div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Funil: visualizar → seguir → comentar → conectar → DM → pitch</div>
+        <div class="check-item"><span class="chk">✓</span>Webhooks para Pipedrive/HubSpot</div>
+        <div class="check-item"><span class="chk">✓</span>Relatórios automáticos semanais</div>
+      </div>
+    </div>
+
+    <!-- PIPEDRIVE -->
+    <div class="api-card" style="margin-top:10px;border-color:rgba(255,107,53,.2);">
+      <div class="api-head">
+        <div class="api-icon" style="background:rgba(0,119,181,.1);">🏷️</div>
+        <div style="flex:1;">
+          <div class="api-title">Pipedrive / HubSpot</div>
+          <div class="api-sub">Integração CRM para usuários PRO/Enterprise</div>
+        </div>
+        <div class="badge badge-orange">Custo do cliente</div>
+      </div>
+      <div class="alert alert-green">
+        <strong>Sem custo direto para o LinkedFlow.</strong> O usuário paga o CRM por conta própria (Pipedrive: $14–79/seat). Você só constrói o webhook de integração uma vez.
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk">✓</span>Pipedrive: $14–79/usuário/mês (pago pelo cliente)</div>
+        <div class="check-item"><span class="chk">✓</span>HubSpot: plano gratuito disponível para integração básica</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ ORDEM DE ATIVAÇÃO ══════════════════ -->
+  <section class="section" id="ativacao">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Plano de Ativação</div>
+      <h2>Ordem certa. <span class="green">Sem desperdício.</span></h2>
+      <div class="divider"></div>
+      <p>Ative cada ferramenta no momento certo — só gaste quando o produto já estiver gerando valor.</p>
+    </div>
+
+    <div class="fase-card f1">
+      <div class="fase-head">
+        <div class="badge badge-green">Semana 1</div>
+        <strong>Base do produto</strong>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Supabase</strong> (free) — banco de dados + autenticação</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Vercel</strong> (Pro) — deploy do Next.js</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Resend</strong> (free) — emails de onboarding</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">OpenAI</strong> — créditos iniciais ($10)</span></div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--green);font-weight:600;">Custo semana 1: ~R$178</div>
+    </div>
+
+    <div class="fase-card f1">
+      <div class="fase-head">
+        <div class="badge badge-green">Semana 2</div>
+        <strong>Núcleo LinkedIn</strong>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Unipile API</strong> — acesso e automação no LinkedIn</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">n8n</strong> self-hosted — funil de automação</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Upstash Redis</strong> (free) — filas e cache</span></div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--green);font-weight:600;">Custo semana 2: ~R$360</div>
+    </div>
+
+    <div class="fase-card f2">
+      <div class="fase-head">
+        <div class="badge badge-blue">Semana 3–4</div>
+        <strong>Monetização</strong>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Stripe</strong> — só ativa quando começar a vender</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span><strong class="white">Twilio</strong> — testes de ligação no Plano PRO</span></div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--blue-light);font-weight:600;">Custo adicional: ~R$30 (Twilio testes)</div>
+    </div>
+
+    <div class="fase-card f2">
+      <div class="fase-head">
+        <div class="badge badge-blue">Fase 2</div>
+        <strong>Produto completo (20+ clientes)</strong>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk-arrow">→</span><span>Pipedrive webhook (integração CRM)</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span>Phantombuster como backup LinkedIn</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span>n8n Cloud Pro (volume de execuções)</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span>Supabase migra para Pro ($25/mês)</span></div>
+      </div>
+    </div>
+
+    <div class="fase-card f3">
+      <div class="fase-head">
+        <div class="badge badge-orange">Fase 3</div>
+        <strong>Escala (100+ clientes)</strong>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><span class="chk-arrow">→</span><span>Unipile volume tier + Phantombuster ativo</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span>Twilio em escala + Redis Fixed Plan</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span>n8n Enterprise ou migrar para Temporal</span></div>
+        <div class="check-item"><span class="chk-arrow">→</span><span>Vercel Enterprise para SLA garantido</span></div>
+      </div>
+    </div>
+
+    <!-- PARA COMEÇAR HOJE -->
+    <div class="start-box">
+      <div class="start-box-title">Para começar hoje — custo one-time</div>
+      <div class="start-row"><span>Domínio .com (1 ano)</span><span>~R$85</span></div>
+      <div class="start-row"><span>Créditos iniciais OpenAI</span><span>R$60</span></div>
+      <div class="start-row"><span>Unipile API (1º mês)</span><span>R$320</span></div>
+      <div class="start-row"><span>Vercel Pro (1º mês)</span><span>R$118</span></div>
+      <div class="start-row"><span>Resend Pro (1º mês)</span><span>R$118</span></div>
+      <div class="start-total">
+        <span>Total para começar</span>
+        <span class="start-big">R$701</span>
+      </div>
+      <p class="start-note">Supabase, Upstash e n8n são gratuitos no início — o custo sobe só quando a receita cobre.</p>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ CUSTO × RECEITA ══════════════════ -->
+  <section class="section" id="custos">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Custo vs Receita</div>
+      <h2>Quanto <span class="green">custa</span> vs quanto <span class="blue">gera.</span></h2>
+      <div class="divider"></div>
+      <p>A cada fase, a margem cresce — a infraestrutura escala muito mais devagar que a receita.</p>
+    </div>
+
+    <!-- FASE 1 -->
+    <div class="fin-card" style="border-left:4px solid var(--green);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="badge badge-green">Fase 1 — MVP</div>
+        <span style="font-size:11px;color:var(--muted);">0–20 clientes</span>
+      </div>
+      <div class="fin-row"><span>Unipile API</span><span class="muted">~R$320</span></div>
+      <div class="fin-row"><span>OpenAI</span><span class="muted">~R$175</span></div>
+      <div class="fin-row"><span>Vercel Pro</span><span class="muted">~R$118</span></div>
+      <div class="fin-row"><span>Resend Pro</span><span class="muted">~R$118</span></div>
+      <div class="fin-row"><span>n8n + Redis</span><span class="muted">~R$40</span></div>
+      <div class="fin-row"><span>Twilio (testes)</span><span class="muted">~R$30</span></div>
+      <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span class="muted">Custo total/mês</span><span class="orange" style="font-weight:700;">~R$801</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span class="muted">Receita (10 clientes PRO)</span><span class="green" style="font-weight:700;">R$9.970</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <span style="font-size:13px;font-weight:600;">Margem operacional</span>
+          <span style="font-size:28px;font-weight:900;color:var(--green);">92%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 2 -->
+    <div class="fin-card" style="border-left:4px solid var(--blue-light);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="badge badge-blue">Fase 2</div>
+        <span style="font-size:11px;color:var(--muted);">20–100 clientes</span>
+      </div>
+      <div class="fin-row"><span>Base Fase 1</span><span class="muted">~R$800</span></div>
+      <div class="fin-row"><span>Twilio (ligações reais)</span><span class="muted">~R$1.200</span></div>
+      <div class="fin-row"><span>Phantombuster (backup)</span><span class="muted">~R$407</span></div>
+      <div class="fin-row"><span>n8n Cloud Pro</span><span class="muted">~R$390</span></div>
+      <div class="fin-row"><span>Supabase Pro</span><span class="muted">~R$148</span></div>
+      <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span class="muted">Custo total/mês</span><span class="orange" style="font-weight:700;">~R$3.000</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span class="muted">Receita (20 clientes PRO)</span><span class="green" style="font-weight:700;">R$19.940</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <span style="font-size:13px;font-weight:600;">Margem operacional</span>
+          <span style="font-size:28px;font-weight:900;color:var(--green);">85%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 3 -->
+    <div class="fin-card" style="border-left:4px solid var(--orange);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="badge badge-orange">Fase 3</div>
+        <span style="font-size:11px;color:var(--muted);">100+ clientes</span>
+      </div>
+      <div class="fin-row"><span>Unipile (volume)</span><span class="muted">~R$1.500</span></div>
+      <div class="fin-row"><span>OpenAI (alto volume)</span><span class="muted">~R$900</span></div>
+      <div class="fin-row"><span>Twilio (escala)</span><span class="muted">~R$5.000</span></div>
+      <div class="fin-row"><span>n8n Enterprise</span><span class="muted">~R$5.000</span></div>
+      <div class="fin-row"><span>Resend Scale + extras</span><span class="muted">~R$1.330</span></div>
+      <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span class="muted">Custo total/mês</span><span class="orange" style="font-weight:700;">~R$13.730</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span class="muted">Receita (100 clientes PRO)</span><span class="green" style="font-weight:700;">R$99.700</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <span style="font-size:13px;font-weight:600;">Margem operacional</span>
+          <span style="font-size:28px;font-weight:900;color:var(--green);">86%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════ RESUMO COMPLETO ══════════════════ -->
+  <section class="section" id="resumo">
+    <div class="section-header">
+      <div class="tag"><span class="dot"></span>Resumo Executivo</div>
+      <h2>Todas as APIs. <span class="blue">Todos os valores.</span></h2>
+      <div class="divider"></div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Custo MVP/mês</th>
+            <th>Ativar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🔗 Unipile API</td>
+            <td style="color:var(--green);font-weight:700;">~R$320</td>
+            <td><span class="badge badge-green">Sem. 2</span></td>
+          </tr>
+          <tr>
+            <td>🧠 GPT-4o mini</td>
+            <td style="color:var(--green);font-weight:700;">~R$50</td>
+            <td><span class="badge badge-green">Sem. 1</span></td>
+          </tr>
+          <tr>
+            <td>🧠 GPT-4o</td>
+            <td style="color:var(--green);font-weight:700;">~R$125</td>
+            <td><span class="badge badge-green">Sem. 1</span></td>
+          </tr>
+          <tr>
+            <td>📞 Twilio Voice</td>
+            <td style="color:var(--green);font-weight:700;">~R$30 (teste)</td>
+            <td><span class="badge badge-blue">Sem. 3</span></td>
+          </tr>
+          <tr>
+            <td>✉️ Resend</td>
+            <td style="color:var(--green);font-weight:700;">R$0 → R$118</td>
+            <td><span class="badge badge-green">Sem. 1</span></td>
+          </tr>
+          <tr>
+            <td>⚡ Supabase</td>
+            <td style="color:var(--green);font-weight:700;">R$0 → R$148</td>
+            <td><span class="badge badge-green">Sem. 1</span></td>
+          </tr>
+          <tr>
+            <td>⚡ Upstash Redis</td>
+            <td style="color:var(--green);font-weight:700;">R$0</td>
+            <td><span class="badge badge-green">Sem. 2</span></td>
+          </tr>
+          <tr>
+            <td>▲ Vercel Pro</td>
+            <td style="color:var(--green);font-weight:700;">~R$118</td>
+            <td><span class="badge badge-green">Sem. 1</span></td>
+          </tr>
+          <tr>
+            <td>💳 Stripe</td>
+            <td style="color:var(--green);font-weight:700;">R$0 (% venda)</td>
+            <td><span class="badge badge-blue">Sem. 3</span></td>
+          </tr>
+          <tr>
+            <td>🔄 n8n self-hosted</td>
+            <td style="color:var(--green);font-weight:700;">~R$40</td>
+            <td><span class="badge badge-green">Sem. 2</span></td>
+          </tr>
+          <tr>
+            <td>👻 Phantombuster</td>
+            <td style="color:var(--muted);">R$0 no MVP</td>
+            <td><span class="badge badge-orange">Fase 2</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card" style="border-color:rgba(0,196,140,.3);">
+        <div class="metric-num green">R$701</div>
+        <div class="metric-label">Para começar hoje</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num blue">~R$808</div>
+        <div class="metric-label">Custo recorrente MVP</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num yellow">92%</div>
+        <div class="metric-label">Margem com 10 clientes PRO</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num white">3–4sem</div>
+        <div class="metric-label">MVP no ar com AIOX</div>
+      </div>
+    </div>
+
+    <div class="quote-box">
+      <div class="quote-text">"LinkedFlow não é uma ferramenta. É um <span class="yellow">LinkedIn Growth Operating System</span> com IA nativa em cada etapa."</div>
+      <div class="quote-author">Emily Susan · Metodologia AIOX · 2026</div>
+    </div>
+  </section>
+
+</div><!-- /container -->
+
+<div class="footer">LinkedFlow · APIs & Investimento · Junho 2026 · AIOX</div>
+
+<script>
+  // Progress bar de scroll
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? (window.scrollY / max * 100) : 0;
+    document.getElementById('progressBar').style.width = pct + '%';
+  });
+
+  // Nav anchor ativo
+  const sections = document.querySelectorAll('section[id]');
+  const anchors  = document.querySelectorAll('.nav-anchor');
+  const navEl    = document.getElementById('navAnchors');
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        anchors.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector(`.nav-anchor[href="#${e.target.id}"]`);
+        if (active) {
+          active.classList.add('active');
+          // scroll nav para o item ativo ficar visível
+          active.scrollIntoView({ inline: 'nearest', behavior: 'smooth' });
+        }
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
